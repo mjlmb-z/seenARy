@@ -9,4 +9,4 @@ The s![CAT](https://img.shields.io/badge/CAT-violet)ttered particles, once when 
 
 <img src="https://github.com/mjlmb-z/seenARy/blob/main/assets/Image%20Target.png" width="45%">
 
-Link to the project: [https://mjlmb-z.github.io/seenARy/](https://mjlmb-z.github.io/seenARy/)
+Link to the project: <a href="https://mjlmb-z.github.io/seenARy/" target="_blank" rel="noopener noreferrer">https://mjlmb-z.github.io/seenARy/</a>
