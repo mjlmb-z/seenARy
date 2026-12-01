@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -10,196 +9,8 @@
 
     <title>seenARy</title>
 
+    <link rel="stylesheet" href="./style.css" />
     <link rel="icon" type="image/x-icon" href="./assets/favicon.png" />
-
-    <style>
-      :root {
-        --scanner-width: min(78vw, 43.84dvh, 420px);
-        --search-color: #f1f1f1;
-        --detected-color: #66df97;
-        --wiper-duration: 3.3s;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      [hidden] {
-        display: none !important;
-      }
-
-      html,
-      body {
-        margin: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        background: #212121;
-        color: #f1f1f1;
-        font-family: Helvetica, Arial, sans-serif;
-      }
-
-      #container {
-        position: fixed;
-        inset: 0;
-        overflow: hidden;
-      }
-
-      #scannerText {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        pointer-events: none;
-        z-index: 10;
-      }
-
-      #textGuide {
-        position: relative;
-        width: var(--scanner-width);
-        aspect-ratio: 297 / 420;
-      }
-
-      .label {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        width: max-content;
-        max-width: 88vw;
-        margin: 0;
-        padding: 8px 16px;
-        border-radius: 24px;
-        background: rgba(12, 12, 12, 0.68);
-        font-size: 15px;
-        line-height: 1.45;
-        text-align: center;
-      }
-
-      #topLabel {
-        bottom: calc(100% + 18px);
-        display: flex;
-        align-items: center;
-        gap: 9px;
-      }
-
-      #bottomLabel {
-        top: calc(100% + 18px);
-        background: rgba(200, 200, 200, 0.63);
-        color: #151515;
-      }
-
-      .searchDot {
-        width: 9px;
-        height: 9px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        background: #d9d9d9;
-        box-shadow:
-          0 0 6px #d9d9d9,
-          0 0 14px #d9d9d9;
-        animation: pulse 1.4s ease-in-out infinite;
-      }
-
-      .detected .searchDot {
-        background: var(--detected-color);
-        box-shadow:
-          0 0 6px var(--detected-color),
-          0 0 14px var(--detected-color);
-        animation: none;
-      }
-
-      .detected {
-        color: var(--detected-color);
-      }
-
-      @keyframes pulse {
-        50% {
-          opacity: 0.45;
-          transform: scale(0.85);
-        }
-      }
-
-      .mindar-ui-scanning {
-        z-index: 5 !important;
-        pointer-events: none;
-      }
-
-      .mindar-ui-scanning .scanning {
-        position: relative !important;
-        width: var(--scanner-width) !important;
-        height: auto !important;
-        aspect-ratio: 297 / 420;
-      }
-
-      .mindar-ui-scanning .scanning .inner {
-        border-color: var(--search-color) !important;
-        color: var(--search-color);
-        opacity: 0.1;
-        border-width: 0.4px !important;
-        border-radius: 1px !important;
-      }
-
-      .mindar-ui-scanning .scanning .scanline {
-        position: absolute !important;
-        top: 0 !important;
-        bottom: 0 !important;
-        left: 0;
-        right: auto !important;
-        width: 3.6px !important;
-        height: 100% !important;
-        margin: 0 !important;
-        transform: none !important;
-        z-index: 200;
-        background: white !important;
-        animation: scan var(--wiper-duration) ease-in-out infinite alternate !important;
-      }
-
-      @keyframes scan {
-        to {
-          left: calc(100% - 2px);
-        }
-      }
-
-      #errorView {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        padding: 28px;
-        background: #101010;
-        z-index: 100;
-      }
-
-      .errorContent {
-        width: 100%;
-        max-width: 380px;
-        text-align: center;
-      }
-
-      #errorTitle {
-        font-size: 23px;
-        line-height: 1.3;
-      }
-
-      #errorMessage {
-        color: #ddd;
-        font-size: 16px;
-        line-height: 1.6;
-      }
-
-      #permissionHelp {
-        color: #bbb;
-        font-size: 14px;
-        line-height: 1.6;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .mindar-ui-scanning .scanning .scanline,
-        .searchDot {
-          animation: none !important;
-        }
-      }
-    </style>
 
     <script type="importmap">
       {
@@ -219,7 +30,7 @@
       <div id="textGuide">
         <p id="topLabel" class="label" role="status" aria-live="polite">
           <span class="searchDot"></span>
-          <span id="searchText">Searching...</span>
+          <span id="searchText">Point your camera at the artwork</span>
         </p>
       </div>
     </div>
@@ -266,16 +77,15 @@
       function updateUI(detected = false) {
         scanner.hidden = false;
         topLabel.classList.toggle("detected", detected);
-        searchText.textContent = detected ? "Artwork Detected" : "Searching...";
+        searchText.textContent = detected ? "Artwork Detected" : "Point your camera at the artwork";
       }
 
-      function showError(title, message, permission = false) {
+      function showError(title, message) {
         scanner.hidden = true;
         $(".mindar-ui-scanning")?.style.setProperty("display", "none");
 
         $("#errorTitle").textContent = title;
         $("#errorMessage").textContent = message;
-        $("#permissionHelp").hidden = !permission;
 
         errorView.hidden = false;
       }
@@ -329,7 +139,7 @@
           const progress = Math.min((now - start) / duration, 1);
 
           backgroundMaterial.uniforms.opacity.value =
-            progress * progress * (3 - 2 * progress);
+            progress * progress * (0.35 * progress);
 
           if (progress < 1) requestAnimationFrame(animate);
         }
@@ -411,7 +221,7 @@
               uniform float opacity;
 
               void main() {
-                gl_FragColor = vec4(0.945, 0.945, 0.945, opacity);
+                gl_FragColor = vec4(0.035, 0.035, 0.035, opacity);
               }
             `,
             transparent: true,
@@ -476,7 +286,9 @@
             updateUI(true);
 
             try {
-              navigator.vibrate?.(CONFIG.vibration);
+              if (navigator.vibrate) {
+                navigator.vibrate(CONFIG.vibration);
+              }
             } catch {}
 
             reverseVideo.pause();
@@ -527,17 +339,14 @@
           forwardVideo?.pause();
           reverseVideo?.pause();
 
+          if (
+            error.name === "NotAllowedError" ||
+            error.name === "PermissionDeniedError"
+          ) {
+            return;
+          }
+
           const errors = {
-            NotAllowedError: [
-              "Camera access needed",
-              "Allow camera access in your browser settings.",
-              true,
-            ],
-            PermissionDeniedError: [
-              "Camera access needed",
-              "Allow camera access in your browser settings.",
-              true,
-            ],
             NotFoundError: [
               "Camera not found",
               "No available camera was found.",
@@ -548,12 +357,12 @@
             ],
           };
 
-          const [title, message, permission] = errors[error.name] || [
+          const [title, message] = errors[error.name] || [
             "Couldn't start AR",
             error.message || "An unexpected AR error occurred.",
           ];
 
-          showError(title, message, permission);
+          showError(title, message);
         }
       }
 
